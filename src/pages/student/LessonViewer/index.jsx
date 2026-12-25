@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useLoaderData, useNavigate, Link } from "react-router-dom";
 import useAuthStore from "../../../store/authStore.js";
 import { markLessonComplete, deleteLessonProgress } from "../../../services/enrollmentService.js";
+import { getLesson } from "../../../services/lessonService.js";
 import Spinner from "../../../components/ui/Spinner.jsx";
 
 function isYouTubeUrl(url) {
@@ -9,6 +10,7 @@ function isYouTubeUrl(url) {
 }
 
 function getYouTubeEmbedUrl(url) {
+  if (!url) return url;
   const match = url.match(
     /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]+)/
   );
@@ -105,6 +107,20 @@ export default function StudentLessonViewer() {
     });
   }, [courseId, token]);
 
+  // The course payload carries no video URL for non-preview lessons; the lesson endpoint
+  // serves it once the viewer is enrolled.
+  const sectionId = section?.id;
+  const [videoUrl, setVideoUrl] = useState(lesson?.videoUrl || null);
+
+  useEffect(() => {
+    if (!sectionId) return;
+    let cancelled = false;
+    getLesson(courseId, sectionId, lessonId)
+      .then((res) => { if (!cancelled) setVideoUrl(res.data?.videoUrl || null); })
+      .catch(() => { if (!cancelled) setVideoUrl(null); });
+    return () => { cancelled = true; };
+  }, [courseId, sectionId, lessonId]);
+
   if (!lesson) {
     return (
       <div className="animate-fade-in-up min-h-[60vh] flex items-center justify-center">
@@ -121,8 +137,8 @@ export default function StudentLessonViewer() {
     );
   }
 
-  const isYt = isYouTubeUrl(lesson.videoUrl);
-  const embedUrl = getYouTubeEmbedUrl(lesson.videoUrl);
+  const isYt = isYouTubeUrl(videoUrl);
+  const embedUrl = getYouTubeEmbedUrl(videoUrl);
 
   return (
     <div className="animate-fade-in-up max-w-5xl mx-auto">
@@ -139,7 +155,7 @@ export default function StudentLessonViewer() {
       </div>
 
       <div className="bg-white dark:bg-surface rounded-xl shadow-sm border border-neutral-200 dark:border-border overflow-hidden mb-6 relative">
-        {lesson.videoUrl ? (
+        {videoUrl ? (
           isYt ? (
             <div className={`aspect-video w-full ${!lesson.isPreview && !enrolled ? "blur-md" : ""}`}>
               <iframe
@@ -153,7 +169,7 @@ export default function StudentLessonViewer() {
           ) : (
             <div className={`aspect-video w-full bg-black ${!lesson.isPreview && !enrolled ? "blur-md" : ""}`}>
               <video
-                src={lesson.videoUrl}
+                src={videoUrl}
                 controls
                 className="w-full h-full"
               />
