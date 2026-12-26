@@ -10,7 +10,6 @@ export default function Register() {
     email: "",
     password: "",
     confirmPassword: "",
-    role: "Student",
   });
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -51,7 +50,7 @@ export default function Register() {
     setLoading(true);
     setError("");
     try {
-      const res = await registerUser(form.name, form.email, form.password, form.role);
+      const res = await registerUser(form.name, form.email, form.password);
       const { token: jwt, user: userData } = res.data;
       login(userData, jwt);
       const dashboards = {
@@ -140,18 +139,6 @@ export default function Register() {
               placeholder="Repeat your password"
             />
             {fieldErrors.confirmPassword && <p className="mt-1 text-xs text-level-advanced">{fieldErrors.confirmPassword}</p>}
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Role</label>
-            <select
-              name="role"
-              value={form.role}
-              onChange={handleChange}
-              className="w-full px-4 py-2.5 border border-neutral-300 dark:border-border rounded-lg bg-white dark:bg-surface text-neutral-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors duration-150"
-            >
-              <option value="Student">Student</option>
-              <option value="Instructor">Instructor</option>
-            </select>
           </div>
           <button
             type="submit"

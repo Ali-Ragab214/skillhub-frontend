@@ -8,6 +8,7 @@ function isYouTubeUrl(url) {
 }
 
 function getYouTubeEmbedUrl(url) {
+  if (!url) return url;
   const match = url.match(
     /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]+)/
   );
